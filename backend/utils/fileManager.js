@@ -14,8 +14,10 @@ const readJsonFile = async (filename) => {
     const data = await fs.readFile(filePath, 'utf8');
     return JSON.parse(data);
   } catch (error) {
+    // ยังไม่มีไฟล์ = ยังไม่มีข้อมูล ส่วนกรณีอื่นต้องโยน error ต่อ ไม่อย่างนั้นการเขียนครั้งถัดไปจะทับข้อมูลเดิม
+    if (error.code === 'ENOENT') return [];
     console.error(`Error reading ${filename}:`, error);
-    return [];
+    throw error;
   }
 };
 
@@ -23,7 +25,7 @@ const readJsonFile = async (filename) => {
  * เขียนไฟล์ JSON
  * @param {string} filename - ชื่อไฟล์
  * @param {Array|Object} data - ข้อมูลที่จะเขียน
- * @returns {Promise<boolean>} - สำเร็จหรือไม่
+ * @returns {Promise<boolean>} - true เมื่อสำเร็จ ถ้าเขียนไม่ได้จะโยน error
  */
 const writeJsonFile = async (filename, data) => {
   try {
@@ -32,7 +34,7 @@ const writeJsonFile = async (filename, data) => {
     return true;
   } catch (error) {
     console.error(`Error writing ${filename}:`, error);
-    return false;
+    throw error;
   }
 };
 
