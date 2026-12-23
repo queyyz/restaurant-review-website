@@ -80,7 +80,13 @@ router.post('/', validateReview, async (req, res) => {
         restaurants[restaurantIndex].averageRating = Math.round(newAverageRating * 10) / 10;
         restaurants[restaurantIndex].totalReviews = restaurantReviews.length;
 
-        await writeJsonFile('restaurants.json', restaurants);
+        // รีวิวบันทึกแล้ว ถ้าบันทึกคะแนนไม่ได้จึงไม่ตอบ error ไม่อย่างนั้นผู้ใช้จะส่งรีวิวซ้ำ
+        // คะแนนจะถูกคำนวณใหม่จากรีวิวทั้งหมดเมื่อมีรีวิวถัดไป
+        try {
+            await writeJsonFile('restaurants.json', restaurants);
+        } catch {
+            console.error(`Rating of restaurant ${id} was not saved`);
+        }
 
         // ✅ ส่งข้อมูลกลับ
         res.status(201).json({
